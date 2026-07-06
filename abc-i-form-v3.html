@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABC-I — Formulir Skor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root{
+    --paper:#F3F1EC;
+    --ink:#1F2B29;
+    --line:#C9C2B4;
+    --teal:#2F5D53;
+    --teal-deep:#1B3A33;
+    --clay:#B5542C;
+    --card:#FFFFFF;
+    --muted:#6E6A5F;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+
+  header{
+    border-bottom:2px solid var(--ink);
+    padding-bottom:20px;
+    margin-bottom:28px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size:clamp(28px,5vw,38px);
+    margin:0 0 6px;
+    line-height:1.1;
+    color:var(--teal-deep);
+  }
+  .sub{
+    color:var(--muted);
+    font-size:14.5px;
+    max-width:56ch;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:22px 20px;
+    margin-bottom:20px;
+  }
+
+  .patient-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 16px;
+  }
+  @media (max-width:520px){ .patient-grid{grid-template-columns:1fr;} }
+
+  label.field-label{
+    display:block;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    margin-bottom:5px;
+    font-weight:500;
+  }
+  input[type=text], input[type=date], input[type=number]{
+    width:100%;
+    border:none;
+    border-bottom:1.5px solid var(--line);
+    background:transparent;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:15px;
+    padding:6px 2px;
+    color:var(--ink);
+  }
+  input:focus{
+    outline:none;
+    border-bottom-color:var(--teal);
+  }
+
+  .item{
+    display:grid;
+    grid-template-columns:26px 1fr;
+    gap:14px;
+    padding:16px 0;
+    border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  .item:last-child{border-bottom:none;}
+  .item-no{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--teal);
+    padding-top:3px;
+  }
+  .item-text{
+    font-size:15px;
+    line-height:1.45;
+    margin-bottom:10px;
+  }
+
+  .scale{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .scale label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 12px;
+    font-size:13px;
+    cursor:pointer;
+    color:var(--muted);
+    transition:border-color .15s, color .15s, background .15s;
+  }
+  .scale input{
+    accent-color:var(--teal);
+    margin:0;
+    cursor:pointer;
+  }
+  .scale label:has(input:checked){
+    border-color:var(--teal);
+    color:var(--teal-deep);
+    background:#EAF1EE;
+    font-weight:500;
+  }
+
+  .legend{
+    font-size:12.5px;
+    color:var(--muted);
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 18px;
+    padding:14px 16px;
+    background:#EFEBE1;
+    border:1px dashed var(--line);
+    margin-bottom:20px;
+  }
+  .legend b{color:var(--ink);font-family:'IBM Plex Mono',monospace;}
+
+  .score-bar{
+    position:sticky;
+    bottom:14px;
+    background:var(--teal-deep);
+    color:#F3F1EC;
+    border-radius:4px;
+    padding:16px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.18);
+    margin-top:10px;
+  }
+  .score-bar .label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    opacity:.75;
+    margin-bottom:2px;
+  }
+  .score-bar .value{
+    font-family:'Source Serif 4', serif;
+    font-size:34px;
+    font-weight:700;
+    line-height:1;
+  }
+  .score-bar .interp{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    text-align:right;
+    max-width:220px;
+  }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+    flex-wrap:wrap;
+  }
+  button{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:14px;
+    font-weight:500;
+    padding:10px 18px;
+    border-radius:3px;
+    border:1px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  button.primary{
+    background:var(--clay);
+    border-color:var(--clay);
+    color:#fff;
+  }
+  button:hover{ opacity:.85; }
+
+  .domain-tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.02em;
+    border:1px solid;
+    border-radius:999px;
+    padding:2px 9px;
+    margin-bottom:10px;
+  }
+
+  .analysis-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:4px solid var(--teal);
+    padding:20px;
+    margin-bottom:20px;
+  }
+  .analysis-title{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size:19px;
+    color:var(--teal-deep);
+    margin:0 0 4px;
+  }
+  .analysis-sub{
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:16px;
+  }
+  .chart-wrap{
+    display:flex;
+    align-items:flex-end;
+    gap:22px;
+    height:200px;
+    padding:10px 6px 0;
+    margin-bottom:6px;
+    border-bottom:2px solid var(--ink);
+  }
+  .chart-col{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-end;
+    height:100%;
+  }
+  .chart-value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    font-weight:500;
+    margin-bottom:6px;
+  }
+  .chart-bar{
+    width:100%;
+    max-width:56px;
+    border-radius:3px 3px 0 0;
+    transition:height .3s ease;
+    position:relative;
+  }
+  .chart-bar.is-top::after{
+    content:'▲ tertinggi';
+    position:absolute;
+    top:-20px;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:.02em;
+    white-space:nowrap;
+    color:var(--clay);
+  }
+  .chart-labels{
+    display:flex;
+    gap:22px;
+    padding:0 6px;
+  }
+  .chart-label-col{
+    flex:1;
+    text-align:center;
+    font-size:11px;
+    line-height:1.35;
+    color:var(--muted);
+    padding-top:8px;
+  }
+
+  .domain-empty{
+    font-size:13.5px;
+    color:var(--muted);
+    font-style:italic;
+  }
+  .domain-headline{
+    font-size:14.5px;
+    margin-bottom:16px;
+    line-height:1.5;
+  }
+  .domain-row{ margin-bottom:12px; }
+  .domain-row-label{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:13.5px;
+    margin-bottom:5px;
+  }
+  .dot{
+    width:9px; height:9px;
+    border-radius:50%;
+    display:inline-block;
+    flex-shrink:0;
+  }
+  .domain-row-score{
+    margin-left:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .domain-bar-track{
+    height:8px;
+    background:#EFEBE1;
+    border-radius:99px;
+    overflow:hidden;
+  }
+  .domain-bar-fill{
+    height:100%;
+    border-radius:99px;
+    transition:width .25s ease;
+  }
+  .domain-caveat{
+    font-size:11.5px;
+    color:var(--muted);
+    line-height:1.6;
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+  }
+
+  .note{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:24px;
+    line-height:1.6;
+  }
+
+  @media print {
+    .actions, .score-bar{ display:none !important; }
+    body{ background:#fff; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Aberrant Behavior Checklist — Irritability</div>
+    <h1>Formulir ABC-I</h1>
+    <div class="sub">Isi 15 gejala di bawah ini berdasarkan pengamatan. Skor total dan interpretasi akan terhitung otomatis di bagian bawah layar.</div>
+  </header>
+
+  <div class="card">
+    <div class="patient-grid">
+      <div>
+        <label class="field-label">Nama</label>
+        <input type="text" id="nama" placeholder="Nama pasien">
+      </div>
+      <div>
+        <label class="field-label">Jenis Kelamin</label>
+        <input type="text" id="jk" placeholder="L / P">
+      </div>
+      <div>
+        <label class="field-label">Umur</label>
+        <input type="text" id="umur" placeholder="Umur">
+      </div>
+      <div>
+        <label class="field-label">Diagnosis</label>
+        <input type="text" id="diagnosis" placeholder="Diagnosis">
+      </div>
+      <div>
+        <label class="field-label">Tanggal</label>
+        <input type="date" id="tanggal">
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><b>0</b> tidak ada masalah</span>
+    <span><b>1</b> derajat ringan</span>
+    <span><b>2</b> derajat sedang</span>
+    <span><b>3</b> derajat berat</span>
+  </div>
+
+  <div class="card" id="checklist"></div>
+
+  <div class="score-bar">
+    <div>
+      <div class="label">Total Skor</div>
+      <div class="value"><span id="totalScore">0</span> / 45</div>
+    </div>
+    <div class="interp" id="interpText">Belum ada skor</div>
+  </div>
+
+  <div class="actions">
+    <button onclick="resetForm()">Reset formulir</button>
+  </div>
+
+  <div class="note">
+    Skala skor: 0 = tidak ada masalah, 1 = problem perilaku derajat ringan, 2 = derajat sedang, 3 = derajat berat.
+    Total skor adalah penjumlahan dari 15 item (rentang 0–45). Formulir ini adalah alat bantu pencatatan, bukan pengganti penilaian klinis.
+  </div>
+
+  <div class="analysis-card">
+    <div class="analysis-title">Analisis Domain Klinis</div>
+    <div class="analysis-sub">Sebaran skor ke 4 domain klinis ABC-I</div>
+    <div id="domainAnalysis"></div>
+  </div>
+
+</div>
+
+<script>
+const domainMeta = {
+  a: { label: 'Irritability, Agitation, & Crying', color: '#B5542C' },
+  b: { label: 'Hyperactivity & Noncompliance',     color: '#3E6EA8' },
+  c: { label: 'Lethargy & Social Withdrawal',       color: '#3F7D4A' },
+  d: { label: 'Stereotypic Behavior',               color: '#7A3B8C' }
+};
+
+const items = [
+  { text: "Sangat aktif di rumah, sekolah, pekerjaan ataupun tempat lain", domain: "b" },
+  { text: "Melukai diri sendiri dengan sengaja", domain: "a" },
+  { text: "Lesu, lembam, tidak aktif", domain: "c" },
+  { text: "Agresif kepada anak lain atau orang dewasa (secara verbal atau fisik)", domain: "a" },
+  { text: "Mengasingkan diri dari orang lain", domain: "c" },
+  { text: "Gerak tubuh yang tidak bermakna dan berulang-ulang", domain: "d" },
+  { text: "Bising (ribut dan kasar yang tidak sesuai)", domain: "c", note: true },
+  { text: "Berteriak yang tidak wajar", domain: "d", note: true },
+  { text: "Banyak bicara", domain: "b" },
+  { text: "Temper tantrum / tiba-tiba meledak", domain: "a" },
+  { text: "Perilaku stereotipik, gerakan berulang dan abnormal", domain: "d" },
+  { text: "Preokupasi, menatap kosong", domain: "c" },
+  { text: "Impulsif (bertindak tanpa berpikir)", domain: "b" },
+  { text: "Cepat marah dan sering merengek", domain: "a" },
+  { text: "Gelisah, tidak bisa duduk diam", domain: "b" }
+];
+
+const checklist = document.getElementById('checklist');
+
+items.forEach((it, i) => {
+  const n = i + 1;
+  const meta = domainMeta[it.domain];
+  const item = document.createElement('div');
+  item.className = 'item';
+  item.innerHTML = `
+    <div class="item-no">${String(n).padStart(2,'0')}</div>
+    <div>
+      <div class="item-text">${it.text}</div>
+      <div class="domain-tag" style="border-color:${meta.color};color:${meta.color};">
+        ${meta.label}${it.note ? ' · catatan' : ''}
+      </div>
+      <div class="scale">
+        ${[0,1,2,3].map(v => `
+          <label>
+            <input type="radio" name="item${n}" value="${v}" onchange="updateScore()">
+            ${v}
+          </label>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  checklist.appendChild(item);
+});
+
+function updateScore(){
+  let total = 0;
+  let answered = 0;
+  const domainTotals = { a:0, b:0, c:0, d:0 };
+  const domainMax = { a:0, b:0, c:0, d:0 };
+
+  for(let i=1;i<=15;i++){
+    const domain = items[i-1].domain;
+    domainMax[domain] += 3;
+    const checked = document.querySelector(`input[name="item${i}"]:checked`);
+    if(checked){
+      const v = parseInt(checked.value);
+      total += v;
+      domainTotals[domain] += v;
+      answered++;
+    }
+  }
+  document.getElementById('totalScore').textContent = total;
+
+  const interp = document.getElementById('interpText');
+  if(answered === 0){
+    interp.textContent = 'Belum ada skor';
+  } else if(answered < 15){
+    interp.textContent = `${answered}/15 item terisi`;
+  } else {
+    interp.textContent = 'Semua item terisi';
+  }
+
+  renderDomainAnalysis(domainTotals, domainMax, answered);
+}
+
+function renderDomainAnalysis(totals, max, answered){
+  const box = document.getElementById('domainAnalysis');
+  if(answered === 0){
+    box.innerHTML = `<div class="domain-empty">Isi checklist di atas untuk melihat sebaran skor per domain.</div>`;
+    return;
+  }
+
+  const rows = Object.keys(domainMeta).map(key => {
+    const pct = max[key] ? Math.round((totals[key] / max[key]) * 100) : 0;
+    return { key, pct, score: totals[key], max: max[key] };
+  });
+
+  box.innerHTML = `
+    <div class="chart-wrap">
+      ${rows.map(r => {
+        const barPx = Math.max(Math.round((r.pct / 100) * 170), 4);
+        return `
+        <div class="chart-col">
+          <div class="chart-value" style="color:${domainMeta[r.key].color}">${r.score}/${r.max}</div>
+          <div class="chart-bar" style="height:${barPx}px;background-color:${domainMeta[r.key].color}"></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="chart-labels">
+      ${rows.map(r => `
+        <div class="chart-label-col" style="color:${domainMeta[r.key].color}">
+          ${domainMeta[r.key].label}
+        </div>
+      `).join('')}
+    </div>
+    <div class="domain-caveat">
+      Domain A (Irritability, Agitation, & Crying): item 2, 4, 10, 14 — maks. 12.
+      Domain B (Hyperactivity & Noncompliance): item 1, 9, 13, 15 — maks. 12.
+      Domain C (Lethargy & Social Withdrawal): item 3, 5, 7, 12 — maks. 12.
+      Domain D (Stereotypic Behavior): item 6, 8, 11 — maks. 9.
+      Item 7 dihitung sebagai indikator terbalik dari penarikan diri yang tenang, dan item 8 di sini ditempatkan untuk menangkap vokalisasi/suara repetitif pada format skrining yang dipadatkan ini.
+    </div>
+  `;
+}
+
+function resetForm(){
+  document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+  document.getElementById('nama').value = '';
+  document.getElementById('jk').value = '';
+  document.getElementById('umur').value = '';
+  document.getElementById('diagnosis').value = '';
+  document.getElementById('tanggal').value = '';
+  updateScore();
+}
+
+updateScore();
+</script>
+</body>
+</html>
